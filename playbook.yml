@@ -1,0 +1,6 @@
+---
+- name: Configure DNS infrastructure
+  hosts: dns_servers
+  become: true
+  roles:
+    - bind9

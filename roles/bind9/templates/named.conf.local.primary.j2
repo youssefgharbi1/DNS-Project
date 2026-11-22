@@ -1,0 +1,81 @@
+dnssec-policy "ccdad-lab" {
+    keys {
+        ksk lifetime unlimited algorithm ecdsap256sha256;
+        zsk lifetime 90d algorithm ecdsap256sha256;
+    };
+};
+
+dnssec-policy "ccdad-external-policy" {
+    keys {
+        ksk lifetime unlimited algorithm ecdsap256sha256;
+        zsk lifetime 90d algorithm ecdsap256sha256;
+    };
+};
+
+view "interne" {
+    match-clients {
+        !key "ccdad-external";
+        192.168.60.0/24;
+        localhost;
+    };
+
+    recursion yes;
+    allow-query { localhost; 192.168.60.0/24; };
+    allow-recursion { localhost; 192.168.60.0/24; };
+    allow-query-cache { localhost; 192.168.60.0/24; };
+
+    server 192.168.60.11 {
+        keys { "ccdad-internal"; };
+    };
+
+    zone "." {
+        type hint;
+        file "/usr/share/dns/root.hints";
+    };
+
+    zone "ccdad.test" {
+        type primary;
+        file "/var/cache/bind/zones/db.ccdad.test";
+        dnssec-policy ccdad-lab;
+        inline-signing yes;
+        allow-transfer { key "ccdad-internal"; };
+        notify explicit;
+        also-notify { 192.168.60.11; };
+    };
+
+    zone "60.168.192.in-addr.arpa" {
+        type primary;
+        file "/var/cache/bind/zones/db.192.168.60";
+        dnssec-policy ccdad-lab;
+        inline-signing yes;
+        allow-transfer { key "ccdad-internal"; };
+        notify explicit;
+        also-notify { 192.168.60.11; };
+    };
+};
+
+view "externe" {
+    match-clients {
+        !key "ccdad-internal";
+        key "ccdad-external";
+        any;
+    };
+
+    recursion no;
+    allow-query { any; };
+
+    server 192.168.60.11 {
+        keys { "ccdad-external"; };
+    };
+
+    zone "ccdad.test" {
+        type primary;
+        file "/var/cache/bind/zones/db.ccdad.test.external";
+        dnssec-policy ccdad-external-policy;
+        inline-signing yes;
+        key-directory "/var/cache/bind/keys-external";
+        allow-transfer { key "ccdad-external"; };
+        notify explicit;
+        also-notify { 192.168.60.11; };
+    };
+};

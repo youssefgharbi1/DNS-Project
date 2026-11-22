@@ -1,0 +1,35 @@
+---
+- name: Install BIND9 packages
+  ansible.builtin.apt:
+    name:
+      - bind9
+      - bind9-utils
+      - dnsutils
+    state: present
+    update_cache: yes
+
+- name: Deploy common BIND configuration
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    owner: root
+    group: bind
+    mode: '0644'
+  loop:
+    - src: named.conf.j2
+      dest: /etc/bind/named.conf
+    - src: named.conf.options.j2
+      dest: /etc/bind/named.conf.options
+    - src: "named.conf.local.{{ bind_role }}.j2"
+      dest: /etc/bind/named.conf.local
+  notify: Restart bind9
+
+- name: Validate BIND configuration
+  ansible.builtin.command: named-checkconf
+  changed_when: false
+
+- name: Ensure BIND9 is enabled and running
+  ansible.builtin.service:
+    name: bind9
+    state: started
+    enabled: yes

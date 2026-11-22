@@ -1,0 +1,10 @@
+*.private
+*.key
+*.jnl
+*.signed
+*.tar.gz
+*.bak
+*secret*
+*password*
+vault.yml
+backup/

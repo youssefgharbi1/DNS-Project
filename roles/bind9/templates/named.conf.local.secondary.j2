@@ -1,0 +1,46 @@
+view "interne" {
+    match-clients {
+        !key "ccdad-external";
+        192.168.60.0/24;
+        localhost;
+    };
+
+    recursion yes;
+    allow-query { localhost; 192.168.60.0/24; };
+    allow-recursion { localhost; 192.168.60.0/24; };
+    allow-query-cache { localhost; 192.168.60.0/24; };
+
+    zone "." {
+        type hint;
+        file "/usr/share/dns/root.hints";
+    };
+
+    zone "ccdad.test" {
+        type secondary;
+        primaries { 192.168.60.10 key "ccdad-internal"; };
+        file "/var/cache/bind/db.ccdad.test";
+    };
+
+    zone "60.168.192.in-addr.arpa" {
+        type secondary;
+        primaries { 192.168.60.10 key "ccdad-internal"; };
+        file "/var/cache/bind/db.192.168.60";
+    };
+};
+
+view "externe" {
+    match-clients {
+        !key "ccdad-internal";
+        key "ccdad-external";
+        any;
+    };
+
+    recursion no;
+    allow-query { any; };
+
+    zone "ccdad.test" {
+        type secondary;
+        primaries { 192.168.60.10 key "ccdad-external"; };
+        file "/var/cache/bind/db.ccdad.test.external";
+    };
+};
