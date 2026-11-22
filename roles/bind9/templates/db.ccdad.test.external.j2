@@ -1,0 +1,14 @@
+$TTL 3600
+@ IN SOA ns1.ccdad.test. admin.ccdad.test. (
+    {{ bind_external_serial }}
+    3600
+    1800
+    604800
+    3600
+)
+@ IN NS ns1.ccdad.test.
+@ IN NS ns2.ccdad.test.
+
+ns1 IN A 203.0.113.10
+ns2 IN A 203.0.113.11
+www IN A 203.0.113.20

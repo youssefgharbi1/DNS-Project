@@ -8,6 +8,45 @@
     state: present
     update_cache: yes
 
+- name: Ensure primary zone directory exists
+  ansible.builtin.file:
+    path: /var/cache/bind/zones
+    state: directory
+    owner: bind
+    group: bind
+    mode: '0750'
+  when: bind_role == "primary"
+
+- name: Deploy internal forward zone
+  ansible.builtin.template:
+    src: db.ccdad.test.internal.j2
+    dest: /var/cache/bind/zones/db.ccdad.test
+    owner: bind
+    group: bind
+    mode: '0640'
+  when: bind_role == "primary"
+  notify: Restart bind9
+
+- name: Deploy reverse zone
+  ansible.builtin.template:
+    src: db.192.168.60.j2
+    dest: /var/cache/bind/zones/db.192.168.60
+    owner: bind
+    group: bind
+    mode: '0640'
+  when: bind_role == "primary"
+  notify: Restart bind9
+
+- name: Deploy external forward zone
+  ansible.builtin.template:
+    src: db.ccdad.test.external.j2
+    dest: /var/cache/bind/zones/db.ccdad.test.external
+    owner: bind
+    group: bind
+    mode: '0640'
+  when: bind_role == "primary"
+  notify: Restart bind9
+
 - name: Deploy common BIND configuration
   ansible.builtin.template:
     src: "{{ item.src }}"
@@ -27,6 +66,24 @@
 - name: Validate BIND configuration
   ansible.builtin.command: named-checkconf
   changed_when: false
+
+- name: Validate internal forward zone
+  ansible.builtin.command: named-checkzone ccdad.test /var/cache/bind/zones/db.ccdad.test
+  when: bind_role == "primary"
+  changed_when: false
+
+- name: Validate reverse zone
+  ansible.builtin.command: named-checkzone 60.168.192.in-addr.arpa /var/cache/bind/zones/db.192.168.60
+  when: bind_role == "primary"
+  changed_when: false
+
+- name: Validate external forward zone
+  ansible.builtin.command: named-checkzone ccdad.test /var/cache/bind/zones/db.ccdad.test.external
+  when: bind_role == "primary"
+  changed_when: false
+
+- name: Restart BIND9 if configuration changed
+  ansible.builtin.meta: flush_handlers
 
 - name: Ensure BIND9 is enabled and running
   ansible.builtin.service:

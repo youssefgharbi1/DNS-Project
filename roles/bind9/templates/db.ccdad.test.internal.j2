@@ -1,0 +1,15 @@
+$TTL 86400
+@ IN SOA dns-primary.ccdad.test. admin.ccdad.test. (
+    {{ bind_internal_serial }}
+    3600
+    1800
+    604800
+    86400
+)
+@ IN NS dns-primary.ccdad.test.
+@ IN NS dns-secondary.ccdad.test.
+
+dns-primary   IN A 192.168.60.10
+dns-secondary IN A 192.168.60.11
+www           IN A 192.168.60.20
+test-sync     IN A 192.168.60.30
