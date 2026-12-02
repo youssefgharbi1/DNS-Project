@@ -82,21 +82,28 @@ lancement :
 - `/etc/bind/keys/ccdad-internal.conf`
 - `/etc/bind/keys/ccdad-external.conf`
 
-Les générer sur chaque serveur (ou les distribuer avec Ansible Vault) :
+Les générer **une seule fois** sur le primaire, puis copier les mêmes
+fichiers vers le secondaire :
 
 ```bash
+# 1. Générer les clés sur le primaire
 sudo mkdir -p /etc/bind/keys
 sudo chown root:bind /etc/bind/keys
-sudo chmod 0750 /etc/bind/keys
+sudo chmod 2750 /etc/bind/keys
 
-tsig-keygen -a hmac-sha256 ccdad-internal | sudo tee /etc/bind/keys/ccdad-internal.conf
-tsig-keygen -a hmac-sha256 ccdad-external | sudo tee /etc/bind/keys/ccdad-external.conf
+sudo tsig-keygen -a hmac-sha256 ccdad-internal | sudo tee /etc/bind/keys/ccdad-internal.conf
+sudo tsig-keygen -a hmac-sha256 ccdad-external | sudo tee /etc/bind/keys/ccdad-external.conf
 
 sudo chown root:bind /etc/bind/keys/*.conf
 sudo chmod 0640 /etc/bind/keys/*.conf
+
+# 2. Copier les mêmes fichiers vers le secondaire
+sudo tar czf - -C /etc/bind keys | \
+  ssh debian@192.168.60.11 'sudo tar xzf - -C /etc/bind'
 ```
 
-Le même secret doit être présent sur le primaire et le secondaire.
+Ne pas relancer `tsig-keygen` sur le secondaire : cela créerait des
+secrets différents et les transferts de zone seraient refusés.
 
 ### 6.3 Trust anchor DNSSEC
 
