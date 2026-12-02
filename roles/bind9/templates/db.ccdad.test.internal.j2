@@ -12,4 +12,11 @@ $TTL 86400
 dns-primary   IN A 192.168.60.10
 dns-secondary IN A 192.168.60.11
 www           IN A 192.168.60.20
-test-sync     IN A 192.168.60.30
+mail          IN A     192.168.60.20
+web           IN CNAME www
+@             IN MX    10 mail.ccdad.test.
+@             IN TXT   "v=spf1 mx -all"
+dns-primary   IN AAAA   fd00:60::10
+dns-secondary IN AAAA   fd00:60::11
+dns-primary   IN SSHFP  4 2 fbdc384624681c837fef17e821a208c3be81cc2c1f6f1c5a12b3c4e4471dd417
+

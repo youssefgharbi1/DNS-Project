@@ -2,6 +2,6 @@ bind_role: primary
 bind_listen_ip: 192.168.60.10
 
 
-bind_internal_serial: "2026112203"
+bind_internal_serial: "2026113303"
 bind_reverse_serial: "2026112203"
 bind_external_serial: "2026112201"

@@ -1,4 +1,26 @@
 ---
+- name: Stop bind9 and clear zone journals
+  ansible.builtin.service:
+    name: bind9
+    state: stopped
+  listen: Zone changed
+
+- name: Remove stale journals
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /var/cache/bind/zones/db.ccdad.test.jnl
+    - /var/cache/bind/zones/db.192.168.60.jnl
+    - /var/cache/bind/zones/db.ccdad.test.external.jnl
+  listen: Zone changed
+
+- name: Start bind9 after zone change
+  ansible.builtin.service:
+    name: bind9
+    state: started
+  listen: Zone changed
+
 - name: Restart bind9
   ansible.builtin.service:
     name: bind9

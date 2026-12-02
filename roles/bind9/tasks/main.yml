@@ -8,9 +8,26 @@
     state: present
     update_cache: yes
 
+- name: Ensure TSIG key directory exists
+  ansible.builtin.file:
+    path: /etc/bind/keys
+    state: directory
+    owner: root
+    group: bind
+    mode: '2750'
+
 - name: Ensure primary zone directory exists
   ansible.builtin.file:
     path: /var/cache/bind/zones
+    state: directory
+    owner: bind
+    group: bind
+    mode: '0750'
+  when: bind_role == "primary"
+
+- name: Ensure external DNSSEC key directory exists
+  ansible.builtin.file:
+    path: /var/cache/bind/keys-external
     state: directory
     owner: bind
     group: bind
@@ -25,7 +42,7 @@
     group: bind
     mode: '0640'
   when: bind_role == "primary"
-  notify: Restart bind9
+  notify: Zone changed
 
 - name: Deploy reverse zone
   ansible.builtin.template:
@@ -35,7 +52,7 @@
     group: bind
     mode: '0640'
   when: bind_role == "primary"
-  notify: Restart bind9
+  notify: Zone changed
 
 - name: Deploy external forward zone
   ansible.builtin.template:
@@ -45,7 +62,7 @@
     group: bind
     mode: '0640'
   when: bind_role == "primary"
-  notify: Restart bind9
+  notify: Zone changed
 
 - name: Deploy common BIND configuration
   ansible.builtin.template:
